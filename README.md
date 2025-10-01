@@ -142,7 +142,7 @@ stock_price_predictor/
 ├── static/
 │   ├── style.css         # Themes + responsiveness
 │   ├── theme.js          # Dark/Light mode
-│   └── charts/           # Saved chart images
+│   └── graphs/           # Saved chart images
 │
 ├── templates/
 │   ├── index.html        # Home UI
