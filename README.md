@@ -1,5 +1,5 @@
 <h1 align="center">💹 Stock Price Predictor</h1>
-<p align="center"><em>AI-powered web app for real-time stock predictions and live analytics</em></p>
+<p align="center"><em>ML-powered web app for real-time stock predictions and live analytics</em></p>
 
 <p align="center">
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10+-blue.svg?logo=python&logoColor=white" alt="Python"></a>
