@@ -1,0 +1,6 @@
+flask
+yfinance
+xgboost
+matplotlib
+pandas
+numpy

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ ticker }} — Prediction</title>
+  <script>
+    (function(){
+      const theme = localStorage.getItem('theme');
+      if (theme === 'dark') document.documentElement.classList.add('dark-mode');
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top-bar">
+    <div class="nav-left">
+      <div class="logo">MyFinance<span class="dot">•</span></div>
+      <nav class="nav-links">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="#">Markets</a>
+        <a href="#">News</a>
+      </nav>
+    </div>
+    <div class="nav-right">
+      <form method="POST" action="{{ url_for('index') }}" class="nav-search">
+        <input type="text" name="ticker" placeholder="Search another ticker..." required>
+        <button type="submit">Search</button>
+      </form>
+      <label class="switch" title="Toggle Light / Dark Mode">
+        <input type="checkbox" id="theme-toggle">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </header>
+
+  <main class="result-container">
+    <div class="summary-card">
+      <div class="ticker-info">
+        <h1 id="ticker-label">{{ ticker }}</h1>
+        <p class="exchange">Exchange: {{ region }}</p>
+      </div>
+      <div class="predicted">
+        <span class="label">Predicted Price:</span>
+        <span class="price" id="predicted-price">{{ currency_symbol }}{{ predicted_price }}</span>
+        <span class="currency">({{ currency }})</span>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <h2>Price Chart</h2>
+      <img id="chart-img" src="{{ url_for('static', filename=graph_path) }}" alt="Stock Chart">
+
+      <!-- 📊 Extra metrics -->
+      <div class="metrics">
+        <div>Open: <span id="metric-open">--</span></div>
+        <div>High: <span id="metric-high">--</span></div>
+        <div>Low: <span id="metric-low">--</span></div>
+        <div>Volume: <span id="metric-volume">--</span></div>
+      </div>
+    </div>
+
+    <div class="live-prices">
+      <h2>Live Prices</h2>
+      <div class="price-grid" id="live-grid">
+        {% for t, p in live_prices.items() %}
+        <div class="price-box" data-ticker="{{ t }}">
+          <span class="ticker">{{ t }}</span>
+          <span class="live" id="live-{{ t|replace('.', '_') }}">{{ p }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="back-btn">
+      <a href="{{ url_for('index') }}">← Back to Search</a>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
+
+<!-- 🕒 Live Update Script -->
+<script>
+(function(){
+  const TICKER = document.getElementById('ticker-label').textContent.trim();
+  const chartImg = document.getElementById('chart-img');
+
+  async function refreshLive() {
+    try {
+      const res = await fetch(`/api/live?ticker=${encodeURIComponent(TICKER)}`);
+      const data = await res.json();
+      if (data.error) return;
+
+      // 📊 Update metrics
+      document.getElementById('metric-open').textContent = data.open || '--';
+      document.getElementById('metric-high').textContent = data.high || '--';
+      document.getElementById('metric-low').textContent = data.low || '--';
+      document.getElementById('metric-volume').textContent = data.volume?.toLocaleString() || '--';
+
+      // 💹 Update main live price if present
+      const mainBox = document.getElementById(`live-${TICKER.replace('.', '_')}`);
+      if (mainBox) mainBox.textContent = data.price || '--';
+    } catch(e) {
+      console.error("Live update failed:", e);
+    }
+  }
+
+  function refreshChart() {
+    if (!chartImg) return;
+    const url = new URL(chartImg.src, window.location.href);
+    url.searchParams.set('t', Date.now().toString()); // cache-buster
+    chartImg.src = url.toString();
+  }
+
+  // 🔁 Run once, then on intervals
+  refreshLive();
+  refreshChart();
+
+  setInterval(refreshLive, 15000);   // every 15s update text
+  setInterval(refreshChart, 60000);  // every 60s reload chart
+})();
+</script>
+
+</body>
+</html>
